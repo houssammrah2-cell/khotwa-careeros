@@ -116,6 +116,112 @@
       .mobile-dock.hidden{display:none!important}
     }
 
+  
+    /* Khotwa visual system: calm hierarchy, native typography, and one clear action. */
+    :root{
+      --ink:#1d1d1f;--muted:#6e6e73;--paper:#f5f5f7;--card:#fff;
+      --green:#176b57;--lime:#e8f3eb;--line:#e5e5e7;--peach:#f2eee7;
+      --serif:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      color-scheme:light;
+    }
+    html{scroll-padding-top:24px}
+    body{background:var(--paper);color:var(--ink);font-family:var(--sans);line-height:1.55;letter-spacing:-.01em}
+    .wrap{width:min(1120px,calc(100% - 48px))}
+    .top{padding:18px 0 8px}
+    .brand{font-size:1.2rem;letter-spacing:-.045em;font-weight:750}
+    .brand-mark{border-radius:9px;background:var(--green);box-shadow:none}
+    .nav-side{gap:8px}
+    .nav-side a{padding:8px 11px;border-radius:10px;color:#424245;font-size:.88rem;transition:background-color .18s,color .18s}
+    .nav-side a:hover{background:#e9e9eb;color:var(--ink)}
+    .prototype-tag{background:rgba(255,255,255,.8);border-color:var(--line);padding:5px 9px}
+    .lang{border:1px solid var(--line);border-radius:10px;background:#fff;padding:8px 10px}
+    .hero{padding:clamp(56px,8vw,94px) 0 72px;gap:clamp(32px,5vw,64px)}
+    h1,h2,h3{color:var(--ink)}
+    h1{font-weight:700;letter-spacing:-.055em;line-height:1.03}
+    .hero h1{max-width:700px}
+    .hero-copy{font-size:clamp(1.02rem,1.25vw,1.16rem);line-height:1.62;color:var(--muted)}
+    .eyebrow{letter-spacing:.11em;color:var(--green)}
+    .eyebrow:before{height:2px;border-radius:2px}
+    .hero-art{background:linear-gradient(145deg,#edf3ef,#e4ede7);border:1px solid rgba(29,29,31,.05);border-radius:28px;box-shadow:none}
+    .sun{background:#d7ebd5}
+    .orbit{border-color:rgba(29,29,31,.13)}
+    .paper-card{border:1px solid rgba(29,29,31,.07);border-radius:18px;box-shadow:0 14px 36px rgba(29,29,31,.1)}
+    .actions{gap:14px}
+    .btn{min-height:48px;padding:13px 20px;border-radius:14px;background:var(--green);font-weight:650;box-shadow:0 4px 12px rgba(23,107,87,.15);transition:transform .18s,background-color .18s,box-shadow .18s}
+    .btn:hover{transform:translateY(-1px);background:#125a49;box-shadow:0 7px 16px rgba(23,107,87,.18)}
+    .btn.secondary{background:#f5f5f7;border:1px solid var(--line);color:var(--ink);box-shadow:none}
+    .btn.secondary:hover{background:#ebebed;box-shadow:none}
+    :focus-visible{outline:3px solid rgba(23,107,87,.35);outline-offset:3px}
+    .workbench-shell,.demo-section{border:1px solid var(--line);border-radius:24px;background:#fff;box-shadow:0 12px 34px rgba(29,29,31,.045)}
+    .workbench-shell{padding:clamp(22px,4vw,42px)}
+    .workbench-shell h2,.demo-intro h2,.section-head h2{font-weight:700;letter-spacing:-.045em;line-height:1.12}
+    .workbench-intro,.demo-intro>p,.section-head>p{color:var(--muted);line-height:1.6}
+    .stepsbar{gap:7px}
+    .stepdot{height:4px;background:#e9e9eb}
+    .stepdot.active{background:var(--green)}
+    .field label{font-size:.94rem;font-weight:650;color:#303033}
+    .field input,.field textarea,.field select{border:1px solid #d2d2d7;border-radius:12px;background:#fff;padding:14px;color:var(--ink);transition:border-color .18s,box-shadow .18s}
+    .field input:focus,.field textarea:focus,.field select:focus{border-color:var(--green);box-shadow:0 0 0 4px rgba(23,107,87,.1)}
+    .field textarea{line-height:1.55}
+    .help,.quiet{color:var(--muted)}
+    .form-actions{gap:12px}
+    .result-card,.practice-box,.payment-card,.account-access,.tracker-card{border-color:var(--line);border-radius:18px;box-shadow:none}
+    .result-card,.practice-box,.payment-card{background:#fff}
+    .privacy{border-radius:14px;background:#f5f5f7;color:#55555a}
+    .demo-section{padding:clamp(20px,4vw,38px);margin:64px auto}
+    .demo-intro{max-width:820px}
+    .demo-layout{grid-template-columns:minmax(0,1fr);gap:18px}
+    .demo-media{padding:8px;border-color:#e5e5e7;border-radius:20px;background:#fff;box-shadow:none}
+    #demoVideo{border-radius:14px}
+    .demo-caption-note{color:var(--muted)}
+    .skills-section{margin-bottom:64px}
+    details.profile-details,details.practice-details{border-color:var(--line);border-radius:14px;background:#fff}
+    details.profile-details>summary,details.practice-details>summary{padding:8px 4px;color:var(--green);font-weight:650}
+    details.profile-details[open],details.practice-details[open]{box-shadow:0 8px 22px rgba(29,29,31,.04)}
+    .account-access{margin-top:36px;background:#fff}
+    .account-access h3{font-weight:700}
+    .mobile-dock{border-radius:14px;background:var(--green);box-shadow:0 6px 20px rgba(23,107,87,.22)}
+    .mobile-dock:hover{box-shadow:0 8px 24px rgba(23,107,87,.25)}
+    .hidden{display:none!important}
+    @media(max-width:760px){
+      .wrap{width:calc(100% - 32px)}
+      .top{padding:12px 0 4px}
+      .nav{align-items:center;gap:8px}
+      .nav-side{gap:5px;flex-wrap:nowrap}
+      .nav-side a{padding:7px 8px;font-size:.82rem}
+      .nav-side a[href="#skills"]{display:none}
+      .prototype-tag{display:none}
+      .lang{padding:7px 8px}
+      .hero{padding:44px 0 46px;grid-template-columns:1fr;gap:24px}
+      .hero h1{font-size:clamp(2.55rem,9vw,3.55rem);line-height:1.03;margin:14px 0}
+      .hero-copy{font-size:1.03rem;line-height:1.55}
+      .hero-art{min-height:300px;border-radius:22px;padding:16px}
+      .actions{align-items:stretch;gap:10px;margin-top:18px}
+      .actions .btn{width:100%;min-height:50px}
+      .actions .quiet{line-height:1.4}
+      .workbench-shell{padding:20px 18px;border-radius:20px}
+      .workbench-shell h2{font-size:1.8rem}
+      .field{margin:16px 0}
+      .field input,.field textarea,.field select{padding:13px}
+      .form-actions .btn{flex:1}
+      .demo-section{padding:18px;margin:38px auto}
+      .demo-intro h2,.section-head h2{font-size:1.9rem}
+      .demo-media{padding:6px}
+      .account-access{padding:18px}
+      .mobile-dock{inset-inline:16px;min-height:50px;bottom:calc(12px + env(safe-area-inset-bottom))}
+    }
+    @media(max-width:380px){
+      .brand{font-size:1.05rem;gap:7px}
+      .brand-mark{width:27px;height:27px}
+      .nav-side a{padding:7px 6px;font-size:.78rem}
+      .lang{padding:7px 6px;font-size:.82rem}
+    }
+    @media(prefers-reduced-motion:reduce){
+      html{scroll-behavior:auto}
+      *,*::before,*::after{transition:none!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
+    }
+
   </style>
   <script src="./config.js"></script>
 </head>
@@ -285,7 +391,7 @@ function paymentText(key,locale=lang){const messages=accountTranslations[locale]
     function createProfile(){candidateProfile=null;document.getElementById('profilePreview').classList.add('hidden');const markets=countryList('pMarkets'),authorized=countryList('pAuthorized');if(markets===null||authorized===null)return;const title=document.getElementById('pExpTitle').value.trim(),description=document.getElementById('pExpDescription').value.trim(),context=document.getElementById('pContext').value.trim(),action=document.getElementById('pAction').value.trim(),result=document.getElementById('pResult').value.trim(),hasExperience=Boolean(title||description||context||action||result);if(hasExperience&&(!title||!description)){alert(t('profileNeedsSummary'));return}if((context||action||result)&&(!context||!action)){alert(t('profileNeedsEvidence'));return}const eduLevel=document.getElementById('pEducationLevel').value.trim(),eduField=document.getElementById('pEducationField').value.trim(),institution=document.getElementById('pInstitution').value.trim(),education=[];if(eduLevel||eduField||institution){const item={level:eduLevel||'unspecified',field:eduField||'unspecified',status:document.getElementById('pEducationStatus').value};if(institution)item.institution=institution;education.push(item)}const experience=[];if(hasExperience){const item={title,type:document.getElementById('pExpType').value,description};const org=document.getElementById('pOrganization').value.trim();if(org)item.organization=org;if(context&&action){const ev={context,action,evidence_source:'candidate_statement',verified:false};if(result)ev.result=result;item.evidence=[ev]}experience.push(item)}const levelMap={native:'native','langue maternelle':'native','mother tongue':'native','bilingue':'c2'};const langs=commaList('pLanguages').map(raw=>{const match=raw.match(/^(.*?)\s*\(([^)]+)\)\s*$/),name=(match?match[1]:raw).trim(),rawLevel=match?match[2].trim().toLowerCase():'unspecified';return {language:name,proficiency:levelMap[rawLevel]||(['a1','a2','b1','b2','c1','c2'].includes(rawLevel)?rawLevel:'unspecified')}});candidateProfile={schema_version:'1.0.0',profile_updated_at:new Date().toISOString(),preferred_language:lang,career_direction:{target_roles:commaList('pRoles'),target_role_families:[],target_sectors:commaList('pSectors'),target_markets:markets,target_locations:commaList('pLocations'),work_modes:[],seniority:document.getElementById('pSeniority').value,opportunity_types:[],relocation_interest:'unspecified'},education,experience,projects:[],skills:commaList('pSkills').map(name=>({name,category:'other',proficiency:'unspecified',confidence:'candidate_asserted'})),languages:langs,credentials:[],constraints:{work_authorization:authorized,sponsorship_needed:'unspecified',compensation_expectations:[],paid_work_preference:document.getElementById('paidPreference').value},preferences:{output_language:lang,tone:'warm_professional',message_length:'short',cv_format:'ats_simple'},assets:[],privacy:{storage_mode:'session_only',external_sharing:'never_by_default',external_actions_require_approval:true}};const status=document.getElementById('profileStatus');status.textContent=t('profileReady');status.classList.remove('hidden');const preview=document.getElementById('profilePreview');preview.value=JSON.stringify(candidateProfile,null,2);preview.classList.remove('hidden')}
     function applyProfileToKit(){if(!candidateProfile){alert(t('profileUseMissing'));return}answers.role=candidateProfile.career_direction.target_roles[0]||'';answers.sector=candidateProfile.career_direction.target_sectors[0]||'';answers.skill=candidateProfile.skills[0]?.name||'';const exp=candidateProfile.experience[0];answers.proof=exp?.evidence?.[0]?[exp.evidence[0].action,exp.evidence[0].result].filter(Boolean).join(' — '):(exp?.description||'');answers.appLang=candidateProfile.preferences.output_language||lang;document.getElementById('language').value=lang;step=0;render();const status=document.getElementById('profileStatus');status.textContent=t('profileApplied');status.classList.remove('hidden');document.getElementById('workbench').scrollIntoView({behavior:'smooth'})}
     function downloadProfile(){if(!candidateProfile)createProfile();if(!candidateProfile)return;const blob=new Blob([JSON.stringify(candidateProfile,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='careeros-candidate-profile.json';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);const status=document.getElementById('profileStatus');status.textContent=t('profileDownloaded');status.classList.remove('hidden')}
-        function initializeMobileDock(){const dock=document.getElementById('mobileDock'),workbench=document.getElementById('workbench');if(!dock||!workbench||!('IntersectionObserver' in window))return;const observer=new IntersectionObserver(([entry])=>dock.classList.toggle('hidden',entry.isIntersecting),{threshold:0,rootMargin:'0px 0px -25% 0px'});observer.observe(workbench)} function scrollToElement(el){if(el)el.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}function scrollToWorkbench(){scrollToElement(document.getElementById('workbench'))}function nextStep(){keep();if(!answers.role){const field=document.getElementById('role'),feedback=document.getElementById('flowFeedback');if(field)field.setAttribute('aria-invalid','true');if(feedback)feedback.textContent=t('emptyRole');field?.focus();return}if(!answers.jobDesc||answers.jobDesc.trim().length<80){const field=document.getElementById('jobDesc'),feedback=document.getElementById('flowFeedback');if(field)field.setAttribute('aria-invalid','true');if(feedback)feedback.textContent=aiText().description;field?.focus();return}step=1;render();document.querySelector('#flow h3')?.focus()}function makePlan(){keep();if(!answers.skill||!answers.proof){const field=document.getElementById(!answers.skill?'skill':'proof'),feedback=document.getElementById('flowFeedback');if(field)field.setAttribute('aria-invalid','true');if(feedback)feedback.textContent=t('emptyEvidence');field?.focus();return}aiGeneratedKit=null;aiStatusMessage="";step=2;render();addPromptCard();document.querySelector("#flow h3")?.focus();scrollToElement(flow)}
+        function initializeMobileDock(){const dock=document.getElementById('mobileDock'),workbench=document.getElementById('workbench'),heroCta=document.querySelector('.hero .actions .btn');if(!dock||!workbench||!('IntersectionObserver' in window))return;const visible=new Set(),observer=new IntersectionObserver(entries=>{entries.forEach(entry=>{if(entry.isIntersecting)visible.add(entry.target);else visible.delete(entry.target)});dock.classList.toggle('hidden',visible.size>0)},{threshold:0,rootMargin:'0px 0px -12% 0px'});[heroCta,workbench].filter(Boolean).forEach(target=>observer.observe(target))} function scrollToElement(el){if(el)el.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}function scrollToWorkbench(){scrollToElement(document.getElementById('workbench'))}function nextStep(){keep();if(!answers.role){const field=document.getElementById('role'),feedback=document.getElementById('flowFeedback');if(field)field.setAttribute('aria-invalid','true');if(feedback)feedback.textContent=t('emptyRole');field?.focus();return}if(!answers.jobDesc||answers.jobDesc.trim().length<80){const field=document.getElementById('jobDesc'),feedback=document.getElementById('flowFeedback');if(field)field.setAttribute('aria-invalid','true');if(feedback)feedback.textContent=aiText().description;field?.focus();return}step=1;render();document.querySelector('#flow h3')?.focus()}function makePlan(){keep();if(!answers.skill||!answers.proof){const field=document.getElementById(!answers.skill?'skill':'proof'),feedback=document.getElementById('flowFeedback');if(field)field.setAttribute('aria-invalid','true');if(feedback)feedback.textContent=t('emptyEvidence');field?.focus();return}aiGeneratedKit=null;aiStatusMessage="";step=2;render();addPromptCard();document.querySelector("#flow h3")?.focus();scrollToElement(flow)}
     const trackerTranslations={
       fr:{trackerNav:'Suivi',trackerEyebrow:'Suivi de candidature',trackerTitle:'Chaque candidature, une prochaine étape claire.',trackerIntro:'Note les postes visés, les étapes et les relances pour garder ton plan d’action visible.',trackRoleLabel:'Poste visé',trackRolePlaceholder:'Ex. Analyste risques junior',trackCompanyLabel:'Entreprise',trackCompanyPlaceholder:'Nom de l’entreprise',trackUrlLabel:'Lien de l’offre (facultatif)',trackUrlPlaceholder:'https://…',trackStageLabel:'Étape actuelle',stageSaved:'À examiner',stagePreparing:'Préparation',stageApplied:'Candidature envoyée',stageInterview:'Entretien',stageOffer:'Offre reçue',stageClosed:'Clôturée',trackFollowUpLabel:'Date de relance (facultatif)',trackNotesLabel:'Notes personnelles (facultatif)',trackNotesPlaceholder:'Prochaine action, contact ou détail à vérifier…',trackAdd:'Ajouter au suivi',trackerPrivacy:'Les entrées sont enregistrées uniquement dans ce navigateur sur cet appareil. Pas de compte ni de synchronisation. N’ajoute pas de données sensibles.',trackerEmpty:'Ton suivi est vide. Ajoute une candidature pour définir ta prochaine étape.',trackerFollowUp:'Relance prévue',trackerNotes:'Notes',trackerDelete:'Supprimer',trackerRequired:'Indique le poste et l’entreprise.',trackerBadUrl:'Le lien doit commencer par http:// ou https://.',trackerSaved:'Candidature ajoutée.',trackerSaveError:'Le navigateur n’a pas pu enregistrer cette entrée.',trackerConfirmDelete:'Supprimer cette candidature ?',guidanceSaved:'Vérifie les exigences, le lieu, la date limite et le canal de candidature.',guidancePreparing:'Adapte ton CV à l’offre et vérifie chaque affirmation avant l’envoi.',guidanceApplied:'Note la date d’envoi et choisis une date raisonnable pour relancer.',guidanceInterview:'Prépare des exemples précis et relis tes échanges avec l’employeur.',guidanceOffer:'Vérifie le poste, la rémunération, le lieu et les conditions avant de répondre.',guidanceClosed:'Note le résultat et ce que tu veux retenir pour la prochaine candidature.'},
       en:{trackerNav:'Tracker',trackerEyebrow:'Application tracker',trackerTitle:'One clear next step for every application.',trackerIntro:'Keep target roles, stages, and follow-ups visible as part of your action plan.',trackRoleLabel:'Target role',trackRolePlaceholder:'e.g. Junior risk analyst',trackCompanyLabel:'Company',trackCompanyPlaceholder:'Company name',trackUrlLabel:'Job link (optional)',trackUrlPlaceholder:'https://…',trackStageLabel:'Current stage',stageSaved:'To review',stagePreparing:'Preparing',stageApplied:'Applied',stageInterview:'Interview',stageOffer:'Offer received',stageClosed:'Closed',trackFollowUpLabel:'Follow-up date (optional)',trackNotesLabel:'Personal notes (optional)',trackNotesPlaceholder:'Next action, contact, or detail to verify…',trackAdd:'Add to tracker',trackerPrivacy:'Entries are saved only in this browser on this device. No account or sync. Do not add sensitive data.',trackerEmpty:'Your tracker is empty. Add an application to choose your next step.',trackerFollowUp:'Follow up',trackerNotes:'Notes',trackerDelete:'Delete',trackerRequired:'Enter the role and company.',trackerBadUrl:'The link must start with http:// or https://.',trackerSaved:'Application added.',trackerSaveError:'Your browser could not save this entry.',trackerConfirmDelete:'Delete this application?',guidanceSaved:'Check requirements, location, deadline, and application route.',guidancePreparing:'Tailor your CV to the role and verify every claim before sending.',guidanceApplied:'Record when you applied and choose a sensible follow-up date.',guidanceInterview:'Prepare specific examples and review your communication with the employer.',guidanceOffer:'Review the role, pay, location, and terms before responding.',guidanceClosed:'Record the outcome and what you want to carry into your next application.'},
