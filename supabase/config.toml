@@ -1,2 +1,8 @@
 [functions.generate-application-kit]
 verify_jwt = true
+
+[functions.create-bank-transfer-order]
+verify_jwt = true
+
+[functions.submit-bank-transfer-reference]
+verify_jwt = true

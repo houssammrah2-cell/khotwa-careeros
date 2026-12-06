@@ -11,17 +11,18 @@ Khotwa is a multilingual career-preparation product for recent graduates in Moro
 - **Application kits:** editable, copyable, downloadable, and saved only after the user chooses **Save this kit**.
 - **Languages:** French, Arabic, and English.
 - **Application tracker:** stored locally in the current browser.
-- **Payments:** not connected. The 99 MAD one-time price remains a launch hypothesis, not a live offer.
+- **Payments:** manual bank-transfer orders and transfer-reference submission are implemented. Bank details are not configured yet; the pilot remains free until the server-side payment gate is deliberately enabled. The 99 MAD amount is for one application kit.
 
-The app is a functional pilot. It is not yet a paid launch: checkout, full Auth-account deletion, and real-customer usability review remain open.
+The app is a functional pilot, not yet a paid launch. Manual transfers require bank-account setup and human reconciliation; there is no automatic payment provider or webhook. Full Auth-account deletion and real-customer usability review remain open.
 
 ## Project structure
 
 - `src/index.html` — source frontend.
 - `dist/index.html` — GitHub Pages frontend.
 - `src/config.js` and `dist/config.js` — browser-safe Supabase URL and publishable key.
-- `supabase/functions/generate-application-kit/` — server-side AI generation.
-- `supabase/migrations/` — quota and account-owned storage tables.
+- `supabase/functions/generate-application-kit/` — server-side AI generation and paid-credit enforcement.
+- `supabase/functions/create-bank-transfer-order/` and `submit-bank-transfer-reference/` — authenticated manual-transfer flow.
+- `supabase/migrations/` — quota, account-owned storage, and payment-order tables.
 - `docs/` — product architecture, profile schema, and API contract.
 
 ## Data and security

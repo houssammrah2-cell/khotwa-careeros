@@ -1,6 +1,6 @@
 # Supabase backend
 
-**Status:** CareerOS V1 pilot uses Supabase Auth, PostgreSQL, and the `generate-application-kit` Edge Function. The public site is static GitHub Pages. Checkout is not connected.
+**Status:** CareerOS V1 pilot uses Supabase Auth, PostgreSQL, and authenticated Edge Functions. The public site is static GitHub Pages. Manual bank-transfer orders are implemented; bank details and paid-mode activation remain intentionally off until configured.
 
 ## Active product flow
 
@@ -8,7 +8,8 @@
 2. The browser restores the authenticated session and sends the job posting and selected candidate evidence only when the candidate requests AI generation.
 3. The Edge Function validates the session and input, enforces the per-user generation quota, asks the model for structured output, and checks evidence references.
 4. The candidate can edit, copy, download, or explicitly save the generated kit.
-5. Profile and kit records are loaded only under the signed-in owner’s RLS policies.
+5. Profile, kit, and order records are loaded only under the signed-in owner’s RLS policies.
+6. A transfer reference is submitted for manual reconciliation. Only an administrator who confirms funds received can mark an order `paid`; the server then reserves one paid credit and consumes it after a successful kit generation.
 
 The browser uses a Supabase project URL and publishable key only. Never put an OpenAI key, Supabase secret key, or service-role key in `src/config.js`, `dist/config.js`, or frontend code.
 
@@ -17,6 +18,7 @@ The browser uses a Supabase project URL and publishable key only. Never put an O
 - `ai_generation_usage` stores daily counts, not job descriptions or candidate evidence.
 - `candidate_profiles` stores one profile per authenticated user.
 - `application_kits` stores explicitly saved inputs and outputs, with a per-user history.
+- `payment_orders` stores a fixed 99 MAD order for one application kit, a transfer reference, and manual verification state. Users may read only their own rows; clients cannot mark their own orders paid.
 - RLS is enabled on every public table. The profile and kit policies restrict all operations to rows whose `user_id` matches `auth.uid()`.
 - The user-facing delete action removes the saved profile, saved kits, and this browser’s local application tracker. It does **not** delete the Supabase Auth identity; automated identity deletion remains a launch requirement.
 
@@ -30,15 +32,16 @@ In Supabase Authentication → URL Configuration, allow:
 
 Confirm email delivery and the redirect in the dashboard. Browser sessions are persisted in local storage so a sign-in link can return to the site. If the link is requested during kit preparation, the current inputs are kept in browser storage for up to 30 minutes, then cleared when restored/saved or when the expiry timer runs.
 
-## Edge Function
+## Edge Functions
 
-- Name: `generate-application-kit`
-- Gateway JWT verification remains enabled.
+- `generate-application-kit`, `create-bank-transfer-order`, and `submit-bank-transfer-reference` require JWT verification.
 - CORS is restricted to the GitHub Pages origin by default.
-- Server-side configuration reads provider credentials from Edge Function secrets; secrets are not included in this repository.
-- If the function reports that the service is not configured, check server-side secret names and provider limits in the Supabase dashboard. Do not paste secret values into chat or commit them.
-- The function is active in the Supabase project. Confirm a successful generation through the public app as part of the pilot before inviting customers.
+- Payment functions read bank details only from server-side Edge Function secrets and return them only to an authenticated user with an order.
+- Required secrets for showing transfer details: `BANK_TRANSFER_BANK`, `BANK_TRANSFER_HOLDER`, and `BANK_TRANSFER_RIB`. Optional: `BANK_TRANSFER_INSTRUCTIONS`.
+- Set `AI_PAYMENT_REQUIRED=true` only after confirming account details, checking the transfer flow, and deciding to stop the free pilot. Leave it unset or `false` for free pilot generation.
+- Never paste bank details or secret values into chat, browser code, or Git. Never ask customers for bank passwords, card data, or SMS codes.
+- Manually verify funds in the bank account before setting an order to `status=paid` and setting `paid_at`. A user-submitted reference does not unlock a kit.
 
 ## Release status
 
-The functional pilot has no checkout. The 99 MAD one-time price is still a hypothesis. Before a paid launch, complete provider onboarding, signed webhook handling, refunds/terms, email and AI cost limits, full Auth-account deletion, privacy review, and real-candidate usability sessions.
+The manual-transfer pilot has no automated payment provider or webhook. The 99 MAD one-time order is wired for one kit, but it is not live until bank secrets are configured and paid mode is enabled. Before a paid launch, confirm commercial terms and refund handling, full Auth-account deletion, privacy review, AI/email cost limits, and real-candidate usability sessions.

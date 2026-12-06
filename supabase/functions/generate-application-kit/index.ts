@@ -260,6 +260,35 @@ Deno.serve(async (request) => {
       });
     }
 
+    let reservedPaymentOrderId: string | null = null;
+    let paymentOrderCompleted = false;
+    if (Deno.env.get("AI_PAYMENT_REQUIRED") === "true") {
+      const reserveResponse = await fetch(
+        new URL(supabaseUrl).origin + "/rest/v1/rpc/reserve_paid_kit_order",
+        {
+          method: "POST",
+          headers: {
+            apikey: serviceKey,
+            ...(serviceKey.startsWith("sb_secret_") ? {} : { Authorization: "Bearer " + serviceKey }),
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ p_user_id: user.id }),
+        },
+      );
+      if (!reserveResponse.ok) {
+        return reply(origin, 503, { error: { code: "PAYMENT_SERVICE_UNAVAILABLE" } });
+      }
+      const reservedOrder = await reserveResponse.json();
+      if (reservedOrder === null) {
+        return reply(origin, 402, { error: { code: "PAYMENT_REQUIRED" } });
+      }
+      if (typeof reservedOrder !== "string" || !/^[0-9a-f-]{36}$/i.test(reservedOrder)) {
+        return reply(origin, 503, { error: { code: "PAYMENT_SERVICE_UNAVAILABLE" } });
+      }
+      reservedPaymentOrderId = reservedOrder;
+    }
+
+    try {
     const configuredLimit = Number(Deno.env.get("AI_DAILY_LIMIT") ?? "10");
     const dailyLimit = Number.isInteger(configuredLimit) && configuredLimit > 0 &&
       configuredLimit <= 100 ? configuredLimit : 10;
@@ -403,7 +432,45 @@ Deno.serve(async (request) => {
     }
 
     kit.quality.reviewRequired = true;
+    if (reservedPaymentOrderId) {
+      const completion = await fetch(
+        new URL(supabaseUrl).origin + "/rest/v1/rpc/complete_paid_kit_order",
+        {
+          method: "POST",
+          headers: {
+            apikey: serviceKey,
+            ...(serviceKey.startsWith("sb_secret_") ? {} : { Authorization: "Bearer " + serviceKey }),
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ p_user_id: user.id, p_order_id: reservedPaymentOrderId }),
+        },
+      );
+      if (!completion.ok || await completion.json() !== true) {
+        return reply(origin, 503, { error: { code: "PAYMENT_FINALIZATION_FAILED" } });
+      }
+      paymentOrderCompleted = true;
+    }
     return reply(origin, 200, { kit });
+    } finally {
+      if (reservedPaymentOrderId && !paymentOrderCompleted) {
+        try {
+          await fetch(
+            new URL(supabaseUrl).origin + "/rest/v1/rpc/release_paid_kit_order",
+            {
+              method: "POST",
+              headers: {
+                apikey: serviceKey,
+                ...(serviceKey.startsWith("sb_secret_") ? {} : { Authorization: "Bearer " + serviceKey }),
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({ p_user_id: user.id, p_order_id: reservedPaymentOrderId }),
+            },
+          );
+        } catch {
+          // The database recovery path returns old reservations to the paid state.
+        }
+      }
+    }
   } catch {
     return reply(origin, 500, { error: { code: "GENERATION_FAILED" } });
   }
