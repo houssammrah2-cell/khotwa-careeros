@@ -1,33 +1,44 @@
 # Supabase backend
 
-**Status: frontend integration is committed. AI generation remains inactive until a Supabase project and provider credentials are configured and the Edge Function is deployed.**
+**Status:** CareerOS V1 pilot uses Supabase Auth, PostgreSQL, and the `generate-application-kit` Edge Function. The public site is static GitHub Pages. Checkout is not connected.
 
-The website now contains passwordless email sign-in, a session-only browser session, and a call to the authenticated `generate-application-kit` Edge Function. The feature requires an actual job description (80+ characters) and one candidate-provided example. Those fields are sent only after the candidate asks to generate a kit. The output is a draft that must be reviewed.
+## Active product flow
 
-## Configure the project
+1. A candidate requests a passwordless email link.
+2. The browser restores the authenticated session and sends the job posting and selected candidate evidence only when the candidate requests AI generation.
+3. The Edge Function validates the session and input, enforces the per-user generation quota, asks the model for structured output, and checks evidence references.
+4. The candidate can edit, copy, download, or explicitly save the generated kit.
+5. Profile and kit records are loaded only under the signed-in owner’s RLS policies.
 
-1. Create a Supabase project.
-2. In Supabase Authentication → URL Configuration, set the Site URL and add this exact redirect URL:
-   `https://houssammrah2-cell.github.io/khotwa-careeros/`
-   Supabase passwordless sign-in only redirects to allowed URLs.
-3. Copy the Supabase Project URL and publishable key into both `src/config.js` and `dist/config.js`: `supabaseUrl` and `supabasePublishableKey`. These are browser-visible public settings. An anon key is accepted in the publishable-key field if that is what the project dashboard provides.
-4. Apply the quota migration and deploy the function:
-   - `supabase login`
-   - `supabase link --project-ref YOUR_PROJECT_REF`
-   - `supabase db push`
-   - `supabase functions deploy generate-application-kit`
-5. In Supabase Edge Functions → Secrets, set:
-   - `OPENAI_API_KEY` — provider secret; never put it in the repository or browser config
-   - `OPENAI_MODEL=gpt-5.6-luna` — a cost-sensitive Responses API model with Structured Outputs support; if your API organization cannot access it, choose another Responses API model with Structured Outputs
-   - `ALLOWED_ORIGINS=https://houssammrah2-cell.github.io`
-   - `AI_DAILY_LIMIT=10` (optional; defaults to 10)
-   The function reads Supabase's built-in project URL and API key maps, preferring the new publishable and secret key maps; it falls back to the legacy anon and service-role variables when needed. Secret keys are used only in the Edge Function.
-6. Push the two public config files and deploy the static Pages site. Then confirm email delivery, the configured redirect, migration, function deployment, and provider billing/limits in the Supabase and provider dashboards.
+The browser uses a Supabase project URL and publishable key only. Never put an OpenAI key, Supabase secret key, or service-role key in `src/config.js`, `dist/config.js`, or frontend code.
 
-## Security and data handling
+## Database
 
-- The browser config may contain only the project URL and publishable/anon key. Never add `OPENAI_API_KEY`, a Supabase secret key, or a service-role key there.
-- Sign-in tokens are kept in the browser tab's `sessionStorage`; Supabase handles the email-link return flow.
-- The Edge Function validates the user session, applies a per-user daily quota, calls the provider with `store: false`, checks evidence references, and does not persist job description or candidate text in the quota table. A new Supabase secret key is sent in the `apikey` header without treating it as a JWT.
-- The function's `verify_jwt` gateway setting stays enabled. CORS defaults to the GitHub Pages origin; configure `ALLOWED_ORIGINS` if the site domain changes.
-- Do not enable this for paid customers until email delivery, quota enforcement, data handling, and generated drafts have been reviewed with real pilot examples.
+- `ai_generation_usage` stores daily counts, not job descriptions or candidate evidence.
+- `candidate_profiles` stores one profile per authenticated user.
+- `application_kits` stores explicitly saved inputs and outputs, with a per-user history.
+- RLS is enabled on every public table. The profile and kit policies restrict all operations to rows whose `user_id` matches `auth.uid()`.
+- The user-facing delete action removes the saved profile, saved kits, and this browser’s local application tracker. It does **not** delete the Supabase Auth identity; automated identity deletion remains a launch requirement.
+
+The account tables are defined by `supabase/migrations/20261206114926_career_accounts_v1.sql`. The generation quota is defined by `supabase/migrations/20261204172000_generation_quota.sql`.
+
+## Email authentication
+
+In Supabase Authentication → URL Configuration, allow:
+
+`https://houssammrah2-cell.github.io/khotwa-careeros/`
+
+Confirm email delivery and the redirect in the dashboard. Browser sessions are persisted in local storage so a sign-in link can return to the site. If the link is requested during kit preparation, the current inputs are kept in browser storage for up to 30 minutes, then cleared when restored/saved or when the expiry timer runs.
+
+## Edge Function
+
+- Name: `generate-application-kit`
+- Gateway JWT verification remains enabled.
+- CORS is restricted to the GitHub Pages origin by default.
+- Server-side configuration reads provider credentials from Edge Function secrets; secrets are not included in this repository.
+- If the function reports that the service is not configured, check server-side secret names and provider limits in the Supabase dashboard. Do not paste secret values into chat or commit them.
+- The function is active in the Supabase project. Confirm a successful generation through the public app as part of the pilot before inviting customers.
+
+## Release status
+
+The functional pilot has no checkout. The 99 MAD one-time price is still a hypothesis. Before a paid launch, complete provider onboarding, signed webhook handling, refunds/terms, email and AI cost limits, full Auth-account deletion, privacy review, and real-candidate usability sessions.

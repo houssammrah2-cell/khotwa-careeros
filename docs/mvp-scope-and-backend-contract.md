@@ -1,6 +1,6 @@
 # CareerOS MVP scope and backend contract
 
-**Status:** implementation boundary for the first paid pilot. This document is a build contract, not evidence that the AI service, account system, or checkout is live.
+**Status:** implementation contract for the first functional pilot. The web app includes magic-link sign-in, an authenticated AI function, explicit profile/kit saves, and owner-only database policies. Checkout and full auth-account deletion are not live.
 
 ## Product unit
 
@@ -23,18 +23,17 @@ The first market remains recent graduates in Morocco. The interface and generate
 - A minimal candidate profile containing only relevant experience, skills, and constraints.
 - Clear evidence references for generated claims.
 - Editable output with copy and text download.
-- Usage limits and aggregate funnel events that do not contain candidate text.
+- Per-user generation limits; aggregate funnel analytics that omit candidate text remain a follow-up.
+- Email sign-in and explicit cross-device profile/kit saves, with a clear saved-data deletion action.
 - A small, manually reviewed pilot.
 
 ### Defer until customer evidence supports it
 
 - Eight separate agents or multi-agent orchestration.
-- Job-board scraping and opportunity discovery.
-- Candidate accounts and cross-device profile sync.
-- Persistent CV storage.
-- Monthly subscriptions, automated billing, and paid advertising.
+- Job-board scraping and automatic opportunity discovery.
+- CV file upload or persistent CV storage.
+- Automated billing and paid advertising until merchant onboarding and demand are verified.
 - The full library target of 20 skills, 50 templates, and 300 interview exercises.
-
 The Master Agent should initially be one versioned orchestration prompt calling a small number of skills. This keeps latency, cost, and failure handling manageable.
 
 ## Initial skill set
@@ -128,14 +127,15 @@ Allowed support values: `supported`, `partial`, `not_found`. Every generated can
 - Do not log raw job text, CV text, or candidate evidence.
 - Validate both the request and model response against a schema.
 - Keep model credentials in server-side secrets; never ship them in frontend JavaScript.
-- Add an anonymous-request abuse control before public AI access. A low-friction pilot can use a challenge plus server-side quotas; saved accounts can come later.
+- Require a valid signed-in session for generation and retain server-side daily quotas, origin checks, and request-size limits. Do not expose the generation function to anonymous callers.
 
 ## Initial backend shape
 
 - Keep GitHub Pages as the marketing site and static frontend during the pilot.
 - Add one server-side function for kit generation; do not split it into microservices.
-- Use a managed PostgreSQL service only when the product needs saved profiles, history, or entitlements. If Supabase is selected, protect user-owned rows with Row Level Security and keep secret keys in Edge Function secrets.
-- Do not persist candidate text by default. For saved profiles, make saving explicit and add account-level deletion before launch.
+- Use Supabase PostgreSQL for account-owned profiles and application-kit history. Row Level Security restricts each record to its owner.
+- Persist profile and generated-kit text only after an explicit save. The account UI can delete saved profiles/kits and the device-local tracker; automated deletion of the Supabase Auth identity remains a pre-launch task.
+- Keep provider credentials in server-side function secrets; only the project URL and publishable key belong in browser config.
 - Keep payment separate from generation: create checkout server-side, grant access only after a verified provider webhook.
 - Research and confirm a Morocco-available merchant account, fees, refunds, and settlement before selecting a checkout provider.
 
@@ -157,8 +157,8 @@ Do not include job descriptions, candidate text, email addresses, or CV content 
 1. Five usability sessions: find repeated confusion and fix it.
 2. Next pilot cohort: observe real kit completion and use on actual applications.
 3. Paid pilot: measure purchases and support time, not only stated interest.
-4. Backend build: proceed when the workflow is repeatable and the paid offer is clear.
-5. AI release: human-review a sample and require zero unsupported candidate claims before widening access.
+4. Pilot expansion: review real, consented outputs and support requests before widening access.
+5. Full account deletion: add and verify deletion of the Auth identity as well as saved rows.
 6. Checkout release: complete provider onboarding, webhook verification, refund handling, and the terms/privacy copy.
 
 These are product gates for this project, not industry benchmarks or a promise of hiring results.

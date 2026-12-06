@@ -1,17 +1,36 @@
 # Khotwa CareerOS
 
-A buildless multilingual career-preparation prototype for young graduates in Morocco.
+Khotwa is a multilingual career-preparation product for recent graduates in Morocco. The first functional pilot turns one real job posting and candidate evidence into an editable application kit.
 
-## Project files
+## V1 pilot status
 
-- `src/index.html` is the editable application source.
-- `dist/index.html` and `dist/media/` are the GitHub Pages output.
-- `media/` contains the walkthrough video, poster, and caption tracks.
-- `docs/` contains the candidate profile schema, product architecture, pilot test plan, and MVP/API contract.
-- `supabase/` contains the backend scaffold and setup guide for an evidence-grounded application kit.
+- **Hosted app:** https://houssammrah2-cell.github.io/khotwa-careeros/
+- **Sign-in:** passwordless email link through Supabase Auth.
+- **AI generation:** authenticated Edge Function with a per-user daily quota and evidence-grounded output.
+- **Candidate profile:** reusable profile; saved only after the user chooses **Save to my account**.
+- **Application kits:** editable, copyable, downloadable, and saved only after the user chooses **Save this kit**.
+- **Languages:** French, Arabic, and English.
+- **Application tracker:** stored locally in the current browser.
+- **Payments:** not connected. The 99 MAD one-time price remains a launch hypothesis, not a live offer.
 
-## Current status
+The app is a functional pilot. It is not yet a paid launch: checkout, full Auth-account deletion, and real-customer usability review remain open.
 
-The public site is hosted as a static GitHub Pages site. The tracker saves to browser local storage. The website now includes passwordless email sign-in and a caller for the authenticated AI generation function, but AI is not live until a Supabase project is configured, the function and quota migration are deployed, provider secrets are set, and the public project URL/key are added to `src/config.js` and `dist/config.js`.
+## Project structure
 
-Only the Supabase project URL and publishable/anon key belong in browser config. Never place the OpenAI API key, Supabase secret key, or service-role key in the website or repository. See [the backend setup guide](supabase/README.md). Checkout is not implemented.
+- `src/index.html` — source frontend.
+- `dist/index.html` — GitHub Pages frontend.
+- `src/config.js` and `dist/config.js` — browser-safe Supabase URL and publishable key.
+- `supabase/functions/generate-application-kit/` — server-side AI generation.
+- `supabase/migrations/` — quota and account-owned storage tables.
+- `docs/` — product architecture, profile schema, and API contract.
+
+## Data and security
+
+- Account profile and generated kits are persisted only after an explicit save.
+- RLS policies limit profile and kit rows to their authenticated owner.
+- The delete action clears saved profile/kits and the local tracker on this device. It does not delete the Supabase Auth identity.
+- Kit inputs are temporarily kept in this browser for up to 30 minutes while a user follows a sign-in email link; the draft is removed when restored or saved.
+- The browser receives only the Supabase project URL and publishable key. OpenAI and Supabase secret keys must remain in server-side function secrets.
+- Generated text is a draft; candidates must verify each claim before using it.
+
+See [the Supabase guide](supabase/README.md) for backend configuration and remaining launch requirements.
