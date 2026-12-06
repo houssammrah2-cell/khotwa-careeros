@@ -187,9 +187,11 @@
     @media(max-width:760px){
       .wrap{width:calc(100% - 32px)}
       .top{padding:12px 0 4px}
-      .nav{align-items:center;gap:8px}
-      .nav-side{gap:5px;flex-wrap:nowrap}
-      .nav-side a{padding:7px 8px;font-size:.82rem}
+      .nav{display:flex;flex-direction:row;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
+      .brand{width:auto}
+      .nav-side{display:flex;width:auto;flex:1 1 auto;justify-content:flex-end;align-items:center;gap:5px;flex-wrap:nowrap}
+      .nav-side a{width:auto;flex:0 0 auto;padding:7px 8px;font-size:.82rem}
+      .lang{width:auto;flex:0 0 auto}
       .nav-side a[href="#skills"]{display:none}
       .prototype-tag{display:none}
       .lang{padding:7px 8px}
