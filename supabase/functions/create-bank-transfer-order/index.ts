@@ -85,7 +85,7 @@ Deno.serve(async (request: Request) => {
 
     const adminHeaders = serviceHeaders(serviceKey);
     const openUrl = base + "/rest/v1/payment_orders?select=id,order_reference,amount_mad,status,transfer_reference,created_at,paid_at&user_id=eq." +
-      encodeURIComponent(user.id) + "&status=in.(awaiting_transfer,submitted)&order=created_at.desc&limit=1";
+      encodeURIComponent(user.id) + "&status=in.(awaiting_transfer,submitted,paid)&order=created_at.desc&limit=1";
     const read = await fetch(openUrl, { headers: adminHeaders });
     if (!read.ok) return reply(origin, 503, { error: { code: "ORDER_SERVICE_UNAVAILABLE" } });
     let rows = await read.json();
