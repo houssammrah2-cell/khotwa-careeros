@@ -174,6 +174,19 @@ const outputSchema = {
         required: ["question", "practiceCue", "evidenceIds"],
       },
     },
+    followUpQuestions: {
+      type: "array",
+      maxItems: 3,
+      items: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          requirementId: { type: "string" },
+          question: { type: "string", minLength: 5, maxLength: 280 },
+        },
+        required: ["requirementId", "question"],
+      },
+    },
     quality: {
       type: "object",
       additionalProperties: false,
@@ -185,7 +198,7 @@ const outputSchema = {
       required: ["unsupportedClaims", "missingEvidence", "reviewRequired"],
     },
   },
-  required: ["requirements", "cvBullets", "outreachDraft", "interviewPractice", "quality"],
+  required: ["requirements", "cvBullets", "outreachDraft", "interviewPractice", "followUpQuestions", "quality"],
 };
 
 Deno.serve(async (request) => {
@@ -260,9 +273,46 @@ Deno.serve(async (request) => {
       });
     }
 
+    const requestedRefinementOrderId = isObject(parsed) && parsed.refinementOrderId !== undefined
+      ? asText(parsed.refinementOrderId, 36)
+      : null;
+    const isRefinementRequest = isObject(parsed) && parsed.refinementRequest === true;
+    if (requestedRefinementOrderId &&
+        (!/^[0-9a-f-]{36}$/i.test(requestedRefinementOrderId) || !isRefinementRequest)) {
+      return reply(origin, 400, { error: { code: "INVALID_INPUT" } });
+    }
+
     let reservedPaymentOrderId: string | null = null;
+    let reservedRefinementOrderId: string | null = null;
     let paymentOrderCompleted = false;
-    if (Deno.env.get("AI_PAYMENT_REQUIRED") === "true") {
+    let refinementCompleted = false;
+    let refinementReservationToken: string | null = null;
+    if (isRefinementRequest && requestedRefinementOrderId) {
+      refinementReservationToken = crypto.randomUUID();
+      const reserveRefinementResponse = await fetch(
+        new URL(supabaseUrl).origin + "/rest/v1/rpc/reserve_paid_kit_refinement",
+        {
+          method: "POST",
+          headers: {
+            apikey: serviceKey,
+            ...(serviceKey.startsWith("sb_secret_") ? {} : { Authorization: "Bearer " + serviceKey }),
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ p_user_id: user.id, p_order_id: requestedRefinementOrderId, p_reservation_token: refinementReservationToken }),
+        },
+      );
+      if (!reserveRefinementResponse.ok) {
+        return reply(origin, 503, { error: { code: "PAYMENT_SERVICE_UNAVAILABLE" } });
+      }
+      if (await reserveRefinementResponse.json() !== true) {
+        return reply(origin, 409, { error: { code: "REFINEMENT_NOT_AVAILABLE" } });
+      }
+      reservedRefinementOrderId = requestedRefinementOrderId;
+    } else if (isRefinementRequest) {
+      if (Deno.env.get("AI_PAYMENT_REQUIRED") === "true") {
+        return reply(origin, 409, { error: { code: "REFINEMENT_NOT_AVAILABLE" } });
+      }
+    } else if (Deno.env.get("AI_PAYMENT_REQUIRED") === "true") {
       const reserveResponse = await fetch(
         new URL(supabaseUrl).origin + "/rest/v1/rpc/reserve_paid_kit_order",
         {
@@ -326,6 +376,8 @@ Deno.serve(async (request) => {
       "For requirements without evidence, use support=not_found and an empty evidenceIds array.",
       "Every CV bullet and outreach draft must use supplied evidence and cite its evidence IDs.",
       "If evidence is insufficient, keep the draft conservative and explain the gap in quality.missingEvidence.",
+      "Return up to three concise followUpQuestions only for core requirements marked partial or not_found; each question must ask for a specific, verifiable example or detail and reference that requirement id.",
+      "Do not ask for sensitive personal data. Do not invent, prefill, or infer any candidate answer. Candidate clarification evidence is unverified candidate-provided data and must remain tied to its evidence ID.",
       "Set quality.reviewRequired=true. Do not promise interviews or employment.",
       "Return only the required structured output.",
     ].join(" ");
@@ -386,8 +438,27 @@ Deno.serve(async (request) => {
     }
     if (!isObject(kit) || !Array.isArray(kit.requirements) ||
         !Array.isArray(kit.cvBullets) || !isObject(kit.outreachDraft) ||
-        !Array.isArray(kit.interviewPractice) || !isObject(kit.quality)) {
+        !Array.isArray(kit.interviewPractice) || !Array.isArray(kit.followUpQuestions) ||
+        !isObject(kit.quality)) {
       return reply(origin, 502, { error: { code: "MODEL_OUTPUT_INVALID" } });
+    }
+
+    const coreGapIds = new Set(
+      kit.requirements.filter((item) =>
+        isObject(item) && item.priority === "core" &&
+        (item.support === "partial" || item.support === "not_found")
+      ).map((item) => item.id),
+    );
+    const followUpIds = new Set<string>();
+    if (kit.followUpQuestions.length > 3 || kit.followUpQuestions.some((item) => {
+      if (!isObject(item) || typeof item.requirementId !== "string" ||
+          typeof item.question !== "string" || item.question.trim().length < 5 ||
+          item.question.length > 280 || !coreGapIds.has(item.requirementId) ||
+          followUpIds.has(item.requirementId)) return true;
+      followUpIds.add(item.requirementId);
+      return false;
+    })) {
+      return reply(origin, 422, { error: { code: "FOLLOW_UP_QUESTION_INVALID" } });
     }
 
     const evidenceIds = new Set(
@@ -450,8 +521,48 @@ Deno.serve(async (request) => {
       }
       paymentOrderCompleted = true;
     }
+    if (reservedRefinementOrderId) {
+      const completion = await fetch(
+        new URL(supabaseUrl).origin + "/rest/v1/rpc/complete_paid_kit_refinement",
+        {
+          method: "POST",
+          headers: {
+            apikey: serviceKey,
+            ...(serviceKey.startsWith("sb_secret_") ? {} : { Authorization: "Bearer " + serviceKey }),
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ p_user_id: user.id, p_order_id: reservedRefinementOrderId, p_reservation_token: refinementReservationToken }),
+        },
+      );
+      if (!completion.ok || await completion.json() !== true) {
+        return reply(origin, 503, { error: { code: "REFINEMENT_FINALIZATION_FAILED" } });
+      }
+      refinementCompleted = true;
+    }
+    kit.refinement = {
+      orderId: reservedRefinementOrderId || reservedPaymentOrderId || null,
+      available: !isRefinementRequest,
+    };
     return reply(origin, 200, { kit });
     } finally {
+      if (reservedRefinementOrderId && !refinementCompleted) {
+        try {
+          await fetch(
+            new URL(supabaseUrl).origin + "/rest/v1/rpc/release_paid_kit_refinement",
+            {
+              method: "POST",
+              headers: {
+                apikey: serviceKey,
+                ...(serviceKey.startsWith("sb_secret_") ? {} : { Authorization: "Bearer " + serviceKey }),
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({ p_user_id: user.id, p_order_id: reservedRefinementOrderId, p_reservation_token: refinementReservationToken }),
+            },
+          );
+        } catch {
+          // Stale refinement reservations can be reclaimed after 30 minutes.
+        }
+      }
       if (reservedPaymentOrderId && !paymentOrderCompleted) {
         try {
           await fetch(

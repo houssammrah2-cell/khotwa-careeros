@@ -4,14 +4,17 @@
 
 ## Product unit
 
-**One real vacancy + the candidate’s real evidence → one editable application kit.**
+**One real vacancy + the candidate’s real evidence → one editable application kit, with one evidence-based refinement included.**
 
 The first kit contains:
 
 1. A short job-requirement map.
-2. Candidate evidence matched to each requirement, with gaps clearly marked.
-3. CV bullet and outreach-message drafts tied to evidence.
-4. Three interview-practice questions based on the same job and candidate evidence.
+2. Candidate evidence matched to each requirement, with cited proof shown beside the match and gaps clearly marked.
+3. Up to three targeted questions for core gaps; the candidate can answer and regenerate once using those answers as new evidence.
+4. CV bullet and outreach-message drafts tied to evidence.
+5. Three interview-practice questions based on the same job and candidate evidence.
+
+The included refinement is limited to one follow-up generation per kit. It adds no new purchase; daily AI quota still applies. Candidate answers are treated as unverified evidence and remain editable.
 
 The first market remains recent graduates in Morocco. The interface and generated text support French, Arabic, and English. The user supplies a job posting; automatic job-board collection is out of scope.
 
@@ -45,6 +48,7 @@ The Master Agent should initially be one versioned orchestration prompt calling 
 | COS-MVP-03 | Application kit drafting | Draft CV bullets and outreach using only mapped evidence; preserve the candidate’s chosen language and tone. |
 | COS-MVP-04 | Claim and quality review | Reject invented metrics, employers, duties, certifications, and outcomes; flag ambiguous or unsupported wording. |
 | COS-MVP-05 | Interview rehearsal | Generate role-specific questions and practice cues from the job requirements and the same verified evidence. |
+| COS-MVP-06 | Evidence-gap coaching | Ask up to three focused, non-sensitive questions only for core partial or unsupported requirements; accept candidate answers as new evidence, never as model-invented facts. |
 
 These are execution procedures. They should not be marketed as a large prompt library.
 
@@ -90,7 +94,17 @@ Supported locale values: `fr`, `ar`, `en`. Personal identifiers are not required
       "priority": "core",
       "support": "supported",
       "evidenceIds": ["ev-01"]
+    },
+    {
+      "id": "req-02",
+      "text": "Evidence of a specific skill",
+      "priority": "core",
+      "support": "partial",
+      "evidenceIds": ["ev-01"]
     }
+  ],
+  "followUpQuestions": [
+    { "requirementId": "req-02", "question": "Can you share a specific example that shows this skill?" }
   ],
   "cvBullets": [
     {
@@ -117,7 +131,7 @@ Supported locale values: `fr`, `ar`, `en`. Personal identifiers are not required
 }
 ```
 
-Allowed support values: `supported`, `partial`, `not_found`. Every generated candidate claim must point to evidence IDs. If no evidence supports a requirement, the service must mark the gap and ask for more information or leave it out.
+Allowed support values: `supported`, `partial`, `not_found`. `followUpQuestions` may contain up to three entries and must reference a core requirement marked `partial` or `not_found`; the UI provides one optional refinement per kit. The candidate’s answers are sent with the original evidence, validated, cited, and never invented by the model. Every generated candidate claim must point to evidence IDs. If no evidence supports a requirement, the service must mark the gap and ask for more information or leave it out.
 
 ### Errors and operating limits
 

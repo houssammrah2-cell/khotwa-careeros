@@ -7,9 +7,10 @@
 1. A candidate requests a passwordless email link.
 2. The browser restores the authenticated session and sends the job posting and selected candidate evidence only when the candidate requests AI generation.
 3. The Edge Function validates the session and input, enforces the per-user generation quota, asks the model for structured output, and checks evidence references.
-4. The candidate can edit, copy, download, or explicitly save the generated kit.
-5. Profile, kit, and order records are loaded only under the signed-in owner’s RLS policies.
-6. A transfer reference is submitted for manual reconciliation. Only an administrator who confirms funds received can mark an order `paid`; the server then reserves one paid credit and consumes it after a successful kit generation.
+4. The candidate sees cited evidence beside each requirement and can edit, copy, download, or explicitly save the generated kit.
+5. For up to three core evidence gaps, Khotwa can ask focused questions; one answer-based regeneration is included with the same kit and introduces no second purchase.
+6. Profile, kit, and order records are loaded only under the signed-in owner’s RLS policies.
+7. A transfer reference is submitted for manual reconciliation. Only an administrator who confirms funds received can mark an order `paid`; the server then reserves one paid credit and consumes it after a successful kit generation.
 
 The browser uses a Supabase project URL and publishable key only. Never put an OpenAI key, Supabase secret key, or service-role key in `src/config.js`, `dist/config.js`, or frontend code.
 
@@ -44,4 +45,4 @@ Confirm email delivery and the redirect in the dashboard. Browser sessions are p
 
 ## Release status
 
-The manual-transfer pilot has no automated payment provider or webhook. The 99 MAD one-time order is wired for one kit, but it is not live until bank secrets are configured and paid mode is enabled. Before a paid launch, confirm commercial terms and refund handling, full Auth-account deletion, privacy review, AI/email cost limits, and real-candidate usability sessions.
+The manual-transfer pilot has no automated payment provider or webhook. The 99 MAD one-time order covers one application kit and one optional answer-based refinement. It is not live until bank secrets are configured and paid mode is enabled. Before a paid launch, confirm commercial terms and refund handling, full Auth-account deletion, privacy review, AI/email cost limits, and real-candidate usability sessions.
