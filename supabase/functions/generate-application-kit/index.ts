@@ -273,12 +273,15 @@ Deno.serve(async (request) => {
       });
     }
 
-    const requestedRefinementOrderId = isObject(parsed) && parsed.refinementOrderId !== undefined
-      ? asText(parsed.refinementOrderId, 36)
+    const hasRefinementOrderId = isObject(parsed) && parsed.refinementOrderId !== undefined;
+    const requestedRefinementOrderId = hasRefinementOrderId &&
+        typeof parsed.refinementOrderId === "string"
+      ? parsed.refinementOrderId.trim()
       : null;
     const isRefinementRequest = isObject(parsed) && parsed.refinementRequest === true;
-    if (requestedRefinementOrderId &&
-        (!/^[0-9a-f-]{36}$/i.test(requestedRefinementOrderId) || !isRefinementRequest)) {
+    if (hasRefinementOrderId &&
+        (!requestedRefinementOrderId ||
+          !/^[0-9a-f-]{36}$/i.test(requestedRefinementOrderId) || !isRefinementRequest)) {
       return reply(origin, 400, { error: { code: "INVALID_INPUT" } });
     }
 
